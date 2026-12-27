@@ -22,6 +22,10 @@ import { useApp } from '../app-state'
 import { Modal, Note, ToggleStar } from './common'
 import { guide } from '../bank/guide'
 import { extensions, sheetResults } from '../bank/extension'
+import { library } from '../bank/personal'
+import { Figure, BookLinks } from './figures'
+import { Compare } from './compare'
+import { refLabel } from '../core/pack'
 import { projects } from '../bank/labs'
 
 type Props = {
@@ -48,6 +52,11 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
   const [notes, setNotes] = useState(false)
   const [showCase, setShowCase] = useState(false)
   const preview = inModal && !g.attempted
+  const illustrations = q.personal?.pics
+  const imageChoices =
+    q.kind === 'choice' &&
+    illustrations?.length === 4 &&
+    q.options.every((v, i) => v === '见图 ' + letters[i])
   const [tips, showTips] = useState(false)
   function answer(i: number, value: string) {
     if (!set || show) return
@@ -84,7 +93,21 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
           {groups[q.origin.group].date} · {sourceLabel(q.origin)} · 配套变式
         </div>
       )}
+      {q.personal && <div class="origin-tag">本机资料 · {q.personal.refs.map(refLabel).join(' ／ ')}</div>}
+      {!q.personal && q.label && (
+        <div class="origin-tag">
+          {q.label}
+          {q.kind === 'lab' && q.operation ? ' · 本机上机题' : ' · 配套练习'}
+        </div>
+      )}
       <h2 class="q-stem">{q.stem}</h2>
+      {q.personal?.context && (
+        <div class="supplement">
+          <b>补充条件</b> {q.personal.context}
+        </div>
+      )}
+      {!imageChoices &&
+        illustrations?.map((data, index) => <Figure data={data} alt={'题图 ' + (index + 1)} />)}
       {q.kind === 'choice' ? (
         <div class="options" role="group" aria-label="备选答案">
           {q.options.map((opt, i) => {
@@ -98,7 +121,17 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
                 aria-pressed={active}
               >
                 <span class="letter">{letter}</span>
-                <span class="option-text">{opt}</span>
+                <span class="option-text">
+                  {imageChoices ? (
+                    <img
+                      class="formula-picture"
+                      src={'data:image/webp;base64,' + illustrations![i]}
+                      alt={opt + ' 关系代数表达式'}
+                    />
+                  ) : (
+                    opt
+                  )}
+                </span>
                 {show ? (
                   i === q.answer ? (
                     <CheckCircle2 class="right" size={19} />
@@ -201,7 +234,7 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
                 </span>
               )}
               <span>
-                正确答案 <b>{letters[q.answer]}</b>
+                {q.personal ? '参考答案' : '正确答案'} <b>{letters[q.answer]}</b>
               </span>
             </div>
           )}
@@ -215,13 +248,21 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
           {tips && <MiniLesson q={q} />}
         </div>
       )}
+      {show && q.personal && <BookLinks source={q.personal} />}
+      {show && q.personal?.bookNote && (
+        <details class="origin-recap book-notes">
+          <summary>{q.subject === 'wps' ? '对照题册原解析' : '查看原答案与校注'}</summary>
+          <p>{q.personal.bookNote}</p>
+          <small>原资料保留供对照，可能存在版本差异或笔误。</small>
+        </details>
+      )}
       {show && q.origin && (
         <details class="origin-recap">
           <summary>回看来源与对照解析</summary>
           <SourceRecap q={q} origin={q.origin} />
         </details>
       )}
-      {show && q.kind === 'lab' && !q.origin && <MorePractice q={q} />}
+      {show && q.kind === 'lab' && !q.origin && !q.operation && <MorePractice q={q} />}
       {show && inModal && !notes && <Note id={q.id} />}
     </div>
   )
@@ -250,11 +291,29 @@ function CaseReference({
         <BookOpen size={16} />
         题设与参数
       </h3>
-      <pre class="case-data">{q.code}</pre>
+      {q.personal ? (
+        <details class="register-note">
+          <summary>查看附录与寄存器说明</summary>
+          <pre class="case-data">{q.code}</pre>
+        </details>
+      ) : (
+        <pre class="case-data">{q.code}</pre>
+      )}
       {q.program && (
         <>
-          <h3 class="program-head">{show ? 'C 语言参考片段' : '补全 C 语言片段'}</h3>
-          <div class="caption">点击编号定位答题空。片段省略了部分定义和初始化。</div>
+          <h3 class="program-head">
+            {q.personal
+              ? show
+                ? '题干与参考答案'
+                : '综合题原文'
+              : show
+                ? 'C 语言参考片段'
+                : '补全 C 语言片段'}
+          </h3>
+          <div class="caption">
+            点击编号定位答题空。
+            {q.personal ? '题目中的图示与部分表格以文字条件补充。' : '片段省略了部分定义和初始化。'}
+          </div>
           <pre class="case-program">
             {q.program.split(/(\{\{\d+\}\})/g).map((token, i) => {
               if (i % 2 === 0) return token
@@ -377,70 +436,110 @@ function LabBody({
   const count = checks ? Object.values(checks).filter(Boolean).length : 0
   return (
     <>
-      <section class="lab-files">
-        <div class="align wrap gap8">
-          <button class="btn primary small" onClick={() => downloadLab(q, false)}>
-            <ArrowDownToLine size={16} />
-            下载素材
-          </button>
-          {auto > 0 && (
-            <button class="btn outline small" disabled={loading} onClick={() => picker.current?.click()}>
-              <FileSearch size={16} />
-              {loading ? '检查中…' : show ? '再次检查文件' : '检查我的文件'}
-            </button>
-          )}
-          {show && auto > 0 && (
-            <button class="btn soft small" onClick={() => downloadLab(q, true)}>
-              <FileCheck2 size={16} />
-              {q.origin ? '公式参考' : '参考文件'}
-            </button>
-          )}
-          <input
-            ref={picker}
-            hidden
-            type="file"
-            aria-label="选择已完成的文件"
-            accept={'.' + q.file.split('.').at(-1)}
-            onChange={(e) => {
-              void load(e.currentTarget.files?.[0])
-              e.currentTarget.value = ''
-            }}
-          />
-        </div>
-        {auto === 0 ? (
-          <p>用 WPS 打开「{q.file}」，按下方提示完成并保存。本题按任务逐项自评，请在打印预览或放映中验收。</p>
-        ) : (
-          <>
-            <p>
-              用 WPS 编辑并保存「{q.file}」，再选回本机文件。仅在浏览器内检查，文件不上传。
-              {show ? '重新检查不会改变已记录的分数。' : '也可逐项自评。重新检查会替换可检查项的勾选状态。'}
-            </p>
-            <p>
-              支持辅助检查 {auto} 项，其余 {q.steps.length - auto} 项需自评。
-              {q.topic === 'sheet'
-                ? '按参考公式结构匹配，等价写法请手动核对。'
-                : '不同版本的格式记录可能有差异，请逐项核实。'}
-            </p>
-            {q.origin && (
-              <p>
-                检查“明细”表各公式列的第 2–9
-                行。请保留原始数据和表名。样式、图表、下拉与筛选等操作请手动验证。
-              </p>
+      {q.operation ? (
+        <section class="lab-files local-lab">
+          <div class="align wrap gap8">
+            {library.embedded && location.protocol === 'file:' && (
+              <a
+                href={'./资料导航.html#wps-' + q.operation.n}
+                target="_blank"
+                rel="noopener"
+                class="btn primary small"
+              >
+                <BookOpen size={16} />
+                打开第 {pad(q.operation.n)} 套资料
+              </a>
             )}
-          </>
-        )}
-        {checks && (
-          <div class="check-result" role="status">
-            <CheckCircle2 size={16} />
-            本次文件匹配 {count}/{auto} 项。{show ? '下方保留原评分。' : '请补充未核对项。'}
+            <b>{q.file} · 本机素材</b>
           </div>
-        )}
-        {error && (
-          <div class="bad" role="alert">
-            {error}
+          <p>
+            请在考生文件夹的副本上完成。下列分数按步骤分摊，供练习自评。图文和公式如有识别偏差，请以原卷为准。
+          </p>
+          {(!exam || show) && (
+            <>
+              <p>
+                {q.operation.authored
+                  ? '本套无单独的文字解析，提示根据题目和参考成品补写。'
+                  : '操作提示来自本机解析，可与参考成品对照。'}
+              </p>
+              <details class="local-check">
+                <summary>对照我的文件</summary>
+                <Compare
+                  no={q.operation.n}
+                  preferred={q.topic === 'word' ? 'docx' : q.topic === 'sheet' ? 'xlsx' : 'pptx'}
+                />
+              </details>
+            </>
+          )}
+        </section>
+      ) : (
+        <section class="lab-files">
+          <div class="align wrap gap8">
+            <button class="btn primary small" onClick={() => downloadLab(q, false)}>
+              <ArrowDownToLine size={16} />
+              下载素材
+            </button>
+            {auto > 0 && (
+              <button class="btn outline small" disabled={loading} onClick={() => picker.current?.click()}>
+                <FileSearch size={16} />
+                {loading ? '检查中…' : show ? '再次检查文件' : '检查我的文件'}
+              </button>
+            )}
+            {show && auto > 0 && (
+              <button class="btn soft small" onClick={() => downloadLab(q, true)}>
+                <FileCheck2 size={16} />
+                {q.origin ? '公式参考' : '参考文件'}
+              </button>
+            )}
+            <input
+              ref={picker}
+              hidden
+              type="file"
+              aria-label="选择已完成的文件"
+              accept={'.' + q.file.split('.').at(-1)}
+              onChange={(e) => {
+                void load(e.currentTarget.files?.[0])
+                e.currentTarget.value = ''
+              }}
+            />
           </div>
-        )}
-      </section>
+          {auto === 0 ? (
+            <p>
+              用 WPS 打开「{q.file}」，按下方提示完成并保存。本题按任务逐项自评，请在打印预览或放映中验收。
+            </p>
+          ) : (
+            <>
+              <p>
+                用 WPS 编辑并保存「{q.file}」，再选回本机文件。仅在浏览器内检查，文件不上传。
+                {show ? '重新检查不会改变已记录的分数。' : '也可逐项自评。重新检查会替换可检查项的勾选状态。'}
+              </p>
+              <p>
+                支持辅助检查 {auto} 项，其余 {q.steps.length - auto} 项需自评。
+                {q.topic === 'sheet'
+                  ? '按参考公式结构匹配，等价写法请手动核对。'
+                  : '不同版本的格式记录可能有差异，请逐项核实。'}
+              </p>
+              {q.origin && (
+                <p>
+                  检查“明细”表各公式列的第 2–9
+                  行。请保留原始数据和表名。样式、图表、下拉与筛选等操作请手动验证。
+                </p>
+              )}
+            </>
+          )}
+          {checks && (
+            <div class="check-result" role="status">
+              <CheckCircle2 size={16} />
+              本次文件匹配 {count}/{auto} 项。{show ? '下方保留原评分。' : '请补充未核对项。'}
+            </div>
+          )}
+          {error && (
+            <div class="bad" role="alert">
+              {error}
+            </div>
+          )}
+        </section>
+      )}
       <div class="lab-summary">
         <b>{show ? '逐项解析' : '逐项核对'}</b>
         <span>
@@ -453,7 +552,7 @@ function LabBody({
         return (
           <div class="lab-step">
             <div class="align gap8">
-              <strong>{pad(i + 1)}</strong>
+              <strong>{pad(step.sourceNo ?? i + 1)}</strong>
               <span class="caption">{step.points} 分</span>
               <span class={'caption ' + (matched ? 'good' : matched === false ? 'warn' : '')}>
                 {step.rule
@@ -475,6 +574,9 @@ function LabBody({
               )}
             </div>
             <p>{step.text}</p>
+            {step.figure && (
+              <Figure data={step.figure} alt={'第 ' + (step.sourceNo ?? i + 1) + ' 项 · 题目附图'} />
+            )}
             {(show || help.includes(i)) && <div class="step-hint">{step.hint}</div>}
             {show ? (
               <b class={status === 'yes' ? 'good' : 'bad'}>
@@ -512,7 +614,7 @@ function LabBody({
           其余项目记为未达成
         </button>
       )}
-      {show && !q.origin && (
+      {show && !q.origin && !q.operation && (
         <p class="caption">参考文件展示主要操作结果。目录、分页、动画等需在 WPS 中更新或放映复核。</p>
       )}
     </>

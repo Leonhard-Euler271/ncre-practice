@@ -24,6 +24,7 @@ import { BookOpenCheck } from 'lucide-preact'
 import { labsZip } from '../core/files'
 import { guide } from '../bank/guide'
 import { TopicIcon, SectionTitle, PageHeading, Meter, Ring, OfficialLinks } from './common'
+import { LibraryDoor } from './library'
 import { DeskArt } from './art'
 
 function Week() {
@@ -162,6 +163,7 @@ export function Home() {
       </section>
       <Daily />
       <div class="stack">
+        <LibraryDoor />
         <button class="home-lab card archive-home" onClick={() => go('archive')}>
           <span class="topic-symbol common">
             <BookOpenCheck size={22} />
@@ -288,7 +290,7 @@ export function Papers() {
             class="btn outline"
             onClick={() =>
               labsZip(
-                courses.wps.filter((q) => !q.origin),
+                papers.wps.flatMap((p) => p.items),
                 '二级WPS-六套实操素材',
               )
             }
@@ -299,6 +301,7 @@ export function Papers() {
         )}
       </PageHeading>
       <ResumeBanner />
+      <LibraryDoor compact />
       <section class="notice horizontal">
         <div>
           <b>{subjects[sub].pattern}</b>

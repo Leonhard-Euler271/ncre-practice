@@ -42,6 +42,8 @@ export const syllabusTopics: Record<Subject, Topic[]> = {
 export const kinds = { choice: '单选题', fill: '填空题', case: '综合题', lab: '操作题' }
 export type Kind = keyof typeof kinds
 type Base = {
+  label?: string
+  personal?: import('./pack').LocalSource
   origin?: import('../bank/archive/sources').Origin
   id: string
   subject: Subject
@@ -60,7 +62,7 @@ export type Field = {
   prompt: string
   answers: string[]
   why: string
-  mode?: 'exact' | 'number' | 'hex' | 'insensitive'
+  mode?: 'exact' | 'number' | 'hex' | 'insensitive' | 'compact'
 }
 export type Written = Base & {
   kind: 'fill' | 'case'
@@ -69,12 +71,15 @@ export type Written = Base & {
   program?: string
 }
 export type Step = {
+  sourceNo?: number
+  figure?: string
   text: string
   hint: string
   points: number
   rule?: string
 }
 export type Lab = Base & {
+  operation?: { n: number; authored: boolean }
   kind: 'lab'
   topic: Office
   file: string

@@ -21,6 +21,11 @@ npm run dev
 | `src/bank/wps*.ts`、`src/bank/embedded*.ts` | 单选、双空及综合题 |
 | `src/bank/parser.ts`、`programs.ts` | 选项排列、答案类型和代码空号 |
 | `src/bank/archive/` | 题源、逐题推导、题号定位、独立变式与操作步骤 |
+| `src/bank/sets/`、`library.ts` | 364 道新增配套练习、22 套组卷与缺项处理 |
+| `src/bank/personal.ts`、`src/core/pack.ts` | 本机资料校验、浏览器导入、持久化与隔离 |
+| `src/core/compare.ts`、`src/bank/metrics.json` | 文件结构对照及两端共用的检查项 |
+| `src/core/print-kit.ts` | 生成无脚本、可切换题面和答案的打印卷 |
+| `scripts/companion.py`、`office_source.py`、`study_index.py` | [个人资料整理](COMPANION.md)，独立于公开构建 |
 | `src/core/handbook.ts`、`scripts/print-guides.mjs` | 离线 HTML 讲义与 PDF 打印输出 |
 | `scripts/sources.mjs` | 从同一题源生成仓库索引与分组 Markdown 题解 |
 | `materials/archive.zip` | 历年专题 47 份练习素材、16 份表格公式参考 |
@@ -68,6 +73,8 @@ python scripts/archive-materials.py
 
 ## 测试
 
+公开构建不读取私人题库。`scripts/*-notes.json` 存放配套讲解、复核理由与答题校注，`scripts/page-topics.json` 提供按页编排的检索词。不要把用户文件、题库导出、个人版 HTML、原卷截图或资料绝对路径加入发布资产。分套打印卷由同一个 `printable` 函数组装，构建阶段只访问公开卷。
+
 先关闭占用 4199 端口的本项目开发服务器。若没有可用的浏览器，使用 Playwright 安装 Chromium。Windows 上如已在默认路径安装 Chrome，会优先使用它。可通过环境变量 `BROWSER_CHANNEL` 指定 `chrome` 或 `msedge`。
 
 ```sh
@@ -90,4 +97,4 @@ npm run pdf
 
 构建会把网页放到 `dist/`，并把站点文件同步至 `docs/`，更新根目录的第三方声明。GitHub Pages 使用 `main` 分支的 `/docs`。提交时保留 `.nojekyll` 及相对路径。发布前核对 `docs/index.html` 与 `dist/index.html` 的内容一致。
 
-`artifacts/` 内含单文件应用、带讲义与说明的离线 ZIP、WPS 分包和 `SHA256SUMS.txt`。可选的 `npm run pdf` 需要 Chrome 或 Playwright Chromium 及中文字体。它把两册 PDF 写入 `output/pdf/`，再复制到 `artifacts/` 并补入校验清单。每次重新构建后，若要发布 PDF，请在最后执行这一命令。更新版本时同步调整 `package.json`、锁文件、设置页和文档链接，测试无误再打标签、上传发布附件。离线 HTML 不会自动迁移学习记录。Windows 可用 `Get-FileHash -Algorithm SHA256 文件路径` 比对下载文件。
+`artifacts/` 内含单文件应用、带讲义、22 份打印卷与说明的离线 ZIP、WPS 分包和 `SHA256SUMS.txt`。可选的 `npm run pdf` 需要 Chrome 或 Playwright Chromium 及中文字体。它把两册 PDF 写入 `output/pdf/`，再复制到 `artifacts/` 并补入校验清单。每次重新构建后，若要发布 PDF，请在最后执行这一命令。更新版本时同步调整 `package.json`、锁文件、设置页和文档链接，测试无误再打标签、上传发布附件。离线 HTML 不会自动迁移学习记录。Windows 可用 `Get-FileHash -Algorithm SHA256 文件路径` 比对下载文件。

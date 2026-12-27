@@ -105,10 +105,18 @@ function TaskList({ items }: { items: Question[] }) {
         </div>
       )}
       {shown.map((q) => {
-        const title = q.origin?.focus ?? papers[sub][q.paper - 1].title
+        const title = q.origin?.focus ?? q.label ?? papers[sub][q.paper - 1].title
         return (
           <div class="task-row">
-            <span class="mini-number">{q.origin ? '题解' : pad(q.paper)}</span>
+            <span class="mini-number">
+              {q.origin
+                ? '题解'
+                : q.personal || (q.kind === 'lab' && q.operation)
+                  ? '本机'
+                  : q.label
+                    ? '套练'
+                    : pad(q.paper)}
+            </span>
             <div class="flex1">
               <h3>{title}</h3>
               <p>
@@ -117,7 +125,7 @@ function TaskList({ items }: { items: Question[] }) {
                 {course.progress[q.id] && ' · 最近 ' + course.progress[q.id].last + ' 分'}
               </p>
             </div>
-            {q.kind === 'lab' && (
+            {q.kind === 'lab' && !q.operation && (
               <button
                 class="icon"
                 title="下载素材"

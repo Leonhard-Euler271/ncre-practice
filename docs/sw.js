@@ -1,5 +1,5 @@
 const prefix = 'ncre-' + new URL(self.registration.scope).pathname + '-'
-const key = prefix + 'a2f4a4bffde2853d'
+const key = prefix + 'da6ad9feb261cf85'
 const files = ["./","./index.html","./icon-192.png","./icon-512.png","./icon.svg","./manifest.webmanifest"]
 self.addEventListener('install', (e) => {
   e.waitUntil(

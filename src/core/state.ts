@@ -19,8 +19,13 @@ const session = z.object({
     .max(80),
   subject,
   title: z.string().min(1).max(80),
+  fromLibrary: z
+    .string()
+    .max(64)
+    .regex(/^(?:wps|embedded)(?:-[a-z0-9]+)*$/)
+    .optional(),
   mode: z.enum(['practice', 'exam']),
-  ids: z.array(key).min(1).max(600),
+  ids: z.array(key).min(1).max(3200),
   cursor: z.number().int().nonnegative(),
   started: time,
   ends: time.optional(),
@@ -41,7 +46,7 @@ const course = z.object({
   sheets: z.record(key, sheet).optional(),
   current: session.nullable(),
   history: z.array(attempt).max(60),
-  stars: z.array(key).max(1000),
+  stars: z.array(key).max(3200),
   notes: z.record(key, z.string().max(4000)),
   progress: z.record(key, progress),
   days: z.record(z.string().regex(/^\d{4}-\d\d-\d\d$/), daily),
@@ -59,7 +64,10 @@ export type Session = z.infer<typeof session>
 export type Attempt = z.infer<typeof attempt>
 export type Course = z.infer<typeof course>
 export type Progress = z.infer<typeof progress>
-export const storageKey = 'ncre-room:v1'
+export let storageKey = 'ncre-room:v1'
+export function usePersonalProgress() {
+  storageKey = 'ncre-room:v1:companion-1'
+}
 export const historyLimit = 60
 export const maxBackup = 4 * 1024 * 1024
 export const freshCourse = (): Course => ({

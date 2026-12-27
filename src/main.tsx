@@ -4,6 +4,7 @@ import { Provider, useApp } from './app-state'
 import { TopBar, Footer, ConfirmDialog, Settings, Status } from './views/common'
 import { Home, Papers } from './views/home'
 import { Archive } from './views/archive'
+import { Library } from './views/library'
 import { Study } from './views/study'
 import { Tools } from './views/tools'
 import { Review, LearningHistory } from './views/review'
@@ -11,11 +12,14 @@ import { Practice, Report } from './views/session'
 import { subjects } from './core/model'
 import './styles.css'
 import './archive.css'
+import './library.css'
+import { bootstrapLibrary } from './bank/personal'
 
 const pages = {
   home: Home,
   study: Study,
   archive: Archive,
+  library: Library,
   papers: Papers,
   tools: Tools,
   review: Review,
@@ -62,11 +66,13 @@ function App() {
     </>
   )
 }
-render(
-  <Provider>
-    <App />
-  </Provider>,
-  document.getElementById('app')!,
+void bootstrapLibrary().then(() =>
+  render(
+    <Provider>
+      <App />
+    </Provider>,
+    document.getElementById('app')!,
+  ),
 )
 if (location.protocol !== 'file:' && window.isSecureContext && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {})

@@ -14,11 +14,11 @@ import {
   type AppData,
   type Attempt,
 } from './core/state'
-import { type Subject, type Question } from './core/model'
+import { syllabusTopics, type Subject, type Question } from './core/model'
 import { grade } from './core/grading'
 
 export type Page =
-  'home' | 'study' | 'archive' | 'papers' | 'review' | 'history' | 'tools' | 'practice' | 'report'
+  'home' | 'study' | 'archive' | 'library' | 'papers' | 'review' | 'history' | 'tools' | 'practice' | 'report'
 export type ReviewTab = 'wrong' | 'stars' | 'notes' | 'due' | 'all'
 export type CourseUpdate = (c: Course) => Course
 export type Confirmation = { title: string; body: string; ok: string; action: () => void; danger?: boolean }
@@ -30,6 +30,7 @@ const parseRoute = (): Route => {
     'home',
     'study',
     'archive',
+    'library',
     'papers',
     'review',
     'history',
@@ -199,6 +200,19 @@ export function Provider({ children }: { children: ComponentChildren }) {
     media.addEventListener('change', applyTheme)
     return () => media.removeEventListener('change', applyTheme)
   }, [data.theme])
+  useEffect(() => {
+    if (route.page === 'study' && route.arg) {
+      const target = (['wps', 'embedded'] as const).find((s) =>
+        syllabusTopics[s].some((t) => t === route.arg),
+      )
+      if (target && target !== latest.current.subject) patch({ subject: target })
+    }
+    if (route.page === 'library') {
+      const target = route.arg.split('-')[0]
+      if ((target === 'wps' || target === 'embedded') && target !== latest.current.subject)
+        patch({ subject: target })
+    }
+  }, [route])
   function choose(s: Subject) {
     if (s === sub) return
     patch({ subject: s })
@@ -214,7 +228,14 @@ export function Provider({ children }: { children: ComponentChildren }) {
     // Keep each answer-card section consecutive, starting with the highest-priority item.
     const order = [...new Set(qs.map(sectionOf))]
     const grouped = order.flatMap((name) => qs.filter((q) => sectionOf(q) === name))
-    edit((c) => ({ ...c, current: newSession(grouped, title, mode) }))
+    const current = newSession(grouped, title, mode)
+    if (
+      route.page === 'library' &&
+      route.arg.length <= 64 &&
+      /^(?:wps|embedded)(?:-[a-z0-9]+)*$/.test(route.arg)
+    )
+      current.fromLibrary = route.arg
+    edit((c) => ({ ...c, current }))
     go('practice')
   }
   function launch(qs: Question[], title: string, mode: Session['mode'] = 'practice') {

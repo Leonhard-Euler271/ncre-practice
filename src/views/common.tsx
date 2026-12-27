@@ -82,8 +82,10 @@ export function TopBar() {
           {nav.map(([id, name, Icon, short]) => (
             <a
               href={'#' + id}
-              class={route.page === id ? 'active' : ''}
-              aria-current={route.page === id ? 'page' : undefined}
+              class={route.page === id || (route.page === 'library' && id === 'papers') ? 'active' : ''}
+              aria-current={
+                route.page === id || (route.page === 'library' && id === 'papers') ? 'page' : undefined
+              }
               title={name}
             >
               <Icon size={17} />
@@ -556,7 +558,7 @@ export function Settings() {
           题库与资料
         </h3>
         <p>
-          v1.1.0 · 历年题解与配套练习、两科各 6
+          v1.2.0 · 套卷训练、历年题解和两科各 6
           套原创模拟卷，题型与分值依据教育部教育考试院公布的大纲。操作题为文件辅助检查与自评，得分仅用于学习。
         </p>
         <OfficialLinks sub={sub} />

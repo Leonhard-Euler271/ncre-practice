@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
 import { tsImport } from 'tsx/esm/api'
+const { publicSheets } = await tsImport('../src/core/print-kit.ts', import.meta.url)
 const { guideHTML, fileMap } = await tsImport('../src/core/handbook.ts', import.meta.url)
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -101,7 +102,7 @@ export async function buildApp() {
 <html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>等考研习室 · 全国计算机等级考试</title>
-<meta name="description" content="二级 WPS Office 与三级嵌入式学习平台。历年题解、官方样题对照、原创模拟试卷、上机操作检查、互动实验和错题复习，支持本地离线使用。">
+<meta name="description" content="二级 WPS Office 与三级嵌入式学习平台。22 套专题训练、历年题解、官方样题对照、模拟考场和错题复习，支持个人题库与离线练习。">
 <meta name="theme-color" content="#315ff0">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(svg)}">
@@ -148,6 +149,7 @@ export async function buildApp() {
     ['wps', '二级WPS'],
     ['embedded', '三级嵌入式'],
   ]) {
+    for (const sheet of publicSheets(sub)) booklets[sheet.path] = strToU8(sheet.html)
     const content = guideHTML(sub)
     const filename = title + '-历年题解.html'
     booklets[filename] = strToU8(content)
@@ -171,6 +173,7 @@ export async function buildApp() {
     zipSync(
       {
         ...Object.fromEntries(Object.entries(archive).map(([n, v]) => ['历年专题/' + n, v])),
+        ...Object.fromEntries(Object.entries(booklets).filter(([n]) => n.startsWith('分套试卷/二级WPS'))),
         '历年专题/二级WPS-历年题解.html': booklets['二级WPS-历年题解.html'],
         ...Object.fromEntries(Object.entries(starter).map(([n, v]) => ['实操素材/' + n, v])),
         ...Object.fromEntries(Object.entries(examples).map(([n, v]) => ['参考文件/' + n, v])),

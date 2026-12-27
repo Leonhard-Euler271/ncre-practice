@@ -23,19 +23,19 @@ function solved(q: Question) {
 }
 
 test('bank IDs, stems, sections, feedback and offline files', () => {
-  assert.equal(bank.size, 789)
-  assert.equal(questions.filter((q) => !q.origin).length, 504)
+  assert.equal(bank.size, 1153)
+  assert.equal(questions.filter((q) => q.paper <= 6).length, 504)
   assert.deepEqual(
-    [courses.wps, courses.embedded].map((items) => items.filter((q) => !q.origin).length),
+    [courses.wps, courses.embedded].map((items) => items.filter((q) => q.paper <= 6).length),
     [138, 366],
   )
   assert.deepEqual(
-    [quick('wps'), quick('embedded')].map((items) => items.filter((q) => !q.origin).length),
+    [quick('wps'), quick('embedded')].map((items) => items.filter((q) => q.paper <= 6).length),
     [120, 360],
   )
   assert.equal(new Set(questions.map((q) => q.stem)).size, questions.length)
-  assert.deepEqual([courses.wps.length, courses.embedded.length], [265, 524])
-  assert.deepEqual([quick('wps').length, quick('embedded').length], [200, 516])
+  assert.deepEqual([courses.wps.length, courses.embedded.length], [385, 768])
+  assert.deepEqual([quick('wps').length, quick('embedded').length], [320, 756])
   assert.deepEqual(new Set(Object.keys(guide)), new Set(Object.keys(topics)))
   let steps = 0,
     automatic = 0,
@@ -86,7 +86,7 @@ test('bank IDs, stems, sections, feedback and offline files', () => {
       assert.equal(partial.complete, false)
     }
   }
-  assert.deepEqual({ steps, automatic, gaps }, { steps: 138, automatic: 120, gaps: 360 })
+  assert.deepEqual({ steps, automatic, gaps }, { steps: 138, automatic: 120, gaps: 600 })
 })
 for (const sub of Object.keys(papers) as Subject[]) {
   test(sub + ' · 6 complete papers · all reference answers yield 100, unanswered yields zero', () => {

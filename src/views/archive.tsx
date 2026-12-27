@@ -20,6 +20,7 @@ import {
   BookmarkCheck,
   AlertCircle,
 } from 'lucide-preact'
+import { LibraryDoor } from './library'
 import { useApp } from '../app-state'
 import { PageHeading, ToggleStar, Note, Empty } from './common'
 import { OutLink, SourceSteps } from './source'
@@ -240,6 +241,7 @@ export function Archive() {
           下载科目讲义
         </button>
       </PageHeading>
+      <LibraryDoor compact />
       <section class="a-intro card">
         <div class="a-intro-top">
           <div class="a-top-icon">

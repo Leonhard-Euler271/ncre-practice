@@ -15,5 +15,17 @@ coverage/
 artifacts/
 output/pdf/
 ncre-backup-*.json
+# Local study data must remain outside the public project.
+R2/
+R3/
+ncre-personal/
+个人题库*.json
+核对清单*.json
+资料导航*.html
+*个人版*.html
+*本机*.html
+三级课件/
+章节插图/
+考点速查*.html
 ~$*
 *.tmp

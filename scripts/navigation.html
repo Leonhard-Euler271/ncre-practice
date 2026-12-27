@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>资料导航 · 等考研习室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182843;font:15px/1.68 "Microsoft YaHei UI",system-ui,sans-serif}header,main,nav{width:min(1180px,92%);margin:auto}
+header{padding:38px 0 18px}h1{font-size:clamp(26px,4vw,38px);margin:5px 0}
+header p,article p,footer{color:#4e627d;margin:8px 0}nav{position:sticky;top:0;z-index:1;display:flex;gap:6px;flex-wrap:wrap;background:#f3f6faf5;padding:11px 0;border-bottom:1px solid #d5dfed}
+h2{margin:28px 0 16px;font-size:22px}h3{margin:6px 0 10px;font-size:20px}
+section,article{scroll-margin-top:110px}article:target{outline:2px solid #315ce0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:15px}
+article{background:white;border:1px solid #dfe6f2;border-radius:18px;padding:20px 22px}
+small{font:bold 12px/1.6 "Segoe UI",sans-serif;color:#2754cb;letter-spacing:.1em}
+a{display:inline-block;margin:3px 4px 3px 0;padding:6px 11px;text-decoration:none;background:#edf3ff;color:#234fc4;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
+a:hover,a:focus-visible,nav a:first-child{background:#214cce;color:white}
+.files{margin:8px 0;padding:7px 0;border-top:1px solid #e6eaf3}
+.files b{margin-right:14px}.files a{background:#edfaf5;color:#04624b}.files a:hover{background:#04624b;color:white}
+footer{padding:32px 0;font-size:14px}
+@media(max-width:620px){nav{position:static}header{padding-top:22px}article{padding:15px}h2{font-size:18px}.files b{margin-right:6px}.files a{padding-inline:7px}}
+</style></head><body>
+<header><small>NCRE · 个人资料</small><h1>原卷、素材与参考答案</h1>
+<p>做上机题前，先复制整份考生文件夹，保留原有文件名和相对路径。请在副本上练习，完成后再查看答案。</p></header>
+<nav><a href="@@APP@@#library">进入研习室</a><a href="./考点速查.html">考点速查</a><a href="#wps">上机 16 套</a><a href="#books">选择题与清单</a><a href="#r3-volume">嵌入式 6 套</a><a href="#predict">预测与笔记</a><a href="#chapters">分章课件</a></nav>
+<main>@@BODY@@<footer>这份索引仅供个人使用。题册、原卷和上机文件指向电脑上的现有资料，浏览器也可能将文档另存为副本。若目录位置变动，请重新生成索引。</footer></main>
+<script>
+const page = new URLSearchParams(location.search).get('page')
+const target = location.hash.slice(1)
+if (/^(?:w400|w300|p23|p24)$/.test(target) && /^[1-9][0-9]{0,2}$/.test(page)) {
+  const link = document.getElementById(target)?.querySelector('a[href$=".pdf" i]')
+  if (link) {
+    link.hash='page='+page
+    link.textContent='查看题册 · 第 '+page+' 页'
+  }
+}
+</script>
+</body></html>

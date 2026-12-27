@@ -20,6 +20,7 @@ export function download(name: string, bytes: string | Uint8Array, type = 'appli
 
 let packed: ReturnType<typeof unzipSync> | undefined
 export function material(q: Lab, done: boolean) {
+  if (q.operation) throw Error('请从本机考生文件夹中取用练习素材。')
   if (!packed) {
     const data = document.getElementById('materials')!.textContent!.trim()
     packed = unzipSync(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)))
@@ -37,7 +38,7 @@ export function downloadLab(q: Lab, done: boolean) {
 }
 export function labsZip(qs: Question[], name: string) {
   const files: Record<string, Uint8Array> = {}
-  for (const q of qs) if (q.kind === 'lab') files[q.file] = material(q, false)
+  for (const q of qs) if (q.kind === 'lab' && !q.operation) files[q.file] = material(q, false)
   download(name + '.zip', zipSync(files, { level: 0 }), 'application/zip')
 }
 export function saveText(filename: string, value: string) {
@@ -57,7 +58,7 @@ export function reviewExport(
 ) {
   const name = `${subjects[subject].short}-${label}-${today()}`
   const rows = qs.map((q) => [
-    q.origin ? groups[q.origin.group].date + ' · ' + q.origin.focus : '卷 ' + pad(q.paper),
+    q.origin ? groups[q.origin.group].date + ' · ' + q.origin.focus : (q.label ?? '卷 ' + pad(q.paper)),
     topics[q.topic],
     kinds[q.kind],
     q.stem,

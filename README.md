@@ -1,16 +1,31 @@
 # 等考研习室 · NCRE Practice
 
-**[直接开始练习](https://leonhard-euler271.github.io/ncre-practice/)**　·　[下载离线版](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.1.0/NCRE-Practice-v1.1.0-Offline.zip)　·　[逐题索引](docs/SOURCES.md)　·　[WPS 素材包](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.1.0/NCRE-Practice-v1.1.0-WPS.zip)　·　[四周学习安排](docs/START.md)
+**[直接开始练习](https://leonhard-euler271.github.io/ncre-practice/)**　·　[下载离线版](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.2.0/NCRE-Practice-v1.2.0-Offline.zip)　·　[逐题索引](docs/SOURCES.md)　·　[WPS 素材包](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.2.0/NCRE-Practice-v1.2.0-WPS.zip)　·　[四周学习安排](docs/START.md)
 
 面向全国计算机等级考试的双科练习工具，涵盖二级 WPS Office 高级应用与设计、三级嵌入式系统开发技术。打开网页即可学习，免登录。下载离线包后解压，双击 `NCRE-Practice.html` 即可使用，题库和上机素材已内置。
 
 ![等考研习室的 WPS 首页，包含今日目标、专题进度、错题和模拟考场](docs/images/home.png)
 
+## 套卷训练与个人题库
+
+[二级 WPS · 16 套](https://leonhard-euler271.github.io/ncre-practice/#library/wps)　·　[三级嵌入式 · 6 套](https://leonhard-euler271.github.io/ncre-practice/#library/embedded)　·　[上机文件对照](https://leonhard-euler271.github.io/ncre-practice/#library/wps-compare)　·　[个人资料整理说明](docs/COMPANION.md)
+
+v1.2.0 公开题库新增 **364 道配套题**，共 **1,153 道**。新增题包括 120 道 WPS 单选和 4 套嵌入式练习。套卷训练从已有题库组卷，和专项练习、错题本共享进度。每套可分项练、计时模考、下载打印卷，交卷后可返回原套卷。
+
+| 学习目标 | 建议入口 |
+| --- | --- |
+| WPS 上机 | 从 16 套中选项目，每套含 10 道公共基础、10 道应用单选和文字、表格、演示任务。320 道单选不重复。第 16 套配上模拟卷 01 的文字补练。 |
+| 嵌入式综合题 | 按指纹锁、机械控制、售饭终端、行车记录仪、地铁闸机、电梯群控选场景。每题含 20 空和逐空推导。 |
+| 打印与对答案 | 离线包的「分套试卷」包含 22 份 HTML。切换只看试题、答案与解析、试题和解析，再按 Ctrl + P。 |
+| 用自己的题册 | 在「套卷训练 → 本机题库」载入配套工具生成的 JSON。可以按原题号、PDF 页码和知识点检索，疑题另列。个人资料、原卷和课件不随公开包分发。 |
+
+![套卷训练中的 16 套 WPS 上机主题和筛选框](docs/images/library.png)
+
 ## 历年题解
 
-[全部资料与逐题索引](docs/SOURCES.md)　·　[二级 WPS 题解 PDF](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.1.0/NCRE-Practice-v1.1.0-WPS.pdf)　·　[三级嵌入式题解 PDF](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.1.0/NCRE-Practice-v1.1.0-Embedded.pdf)　·　[版本与校验值](https://github.com/Leonhard-Euler271/ncre-practice/releases/tag/v1.1.0)
+[全部资料与逐题索引](docs/SOURCES.md)　·　[二级 WPS 题解 PDF](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.2.0/NCRE-Practice-v1.2.0-WPS.pdf)　·　[三级嵌入式题解 PDF](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.2.0/NCRE-Practice-v1.2.0-Embedded.pdf)　·　[版本与校验值](https://github.com/Leonhard-Euler271/ncre-practice/releases/tag/v1.2.0)
 
-v1.1.0 收录 **285 则题解**，分 16 组。每则都标有原始题号、页码或操作场景，并配一道独立编写的变式或上机任务。站内可练习题目从 504 道增加到 **789 道**。题解和对应练习只计一次。
+历年题解保留 **285 则**，分 16 组。每则都标有原始题号、页码或操作场景，并配一道独立编写的变式或上机任务。题解和对应练习只计一次。两份 PDF 是这部分的可打印讲义。
 
 | 科目 | 官方样题 | 第三方旧题 | 回忆或分题讲解 | 从这里开始 |
 | --- | --- | --- | --- | --- |
@@ -44,14 +59,14 @@ v1.1.0 收录 **285 则题解**，分 16 组。每则都标有原始题号、页
 
 | 科目 | 模拟卷每套分值 | 全部可练习题目 |
 | --- | --- | --- |
-| 二级 WPS（67） | 单选 20 分，文字 30 分，表格 30 分，演示 20 分 | 200 道单选、65 道上机操作题 |
-| 三级嵌入式（39） | 单选 40 分，填空 40 分，综合 20 分 | 356 道单选、160 道双空题、8 道综合题 |
+| 二级 WPS（67） | 单选 20 分，文字 30 分，表格 30 分，演示 20 分 | 320 道单选、65 道上机操作题 |
+| 三级嵌入式（39） | 单选 40 分，填空 40 分，综合 20 分 | 516 道单选、240 道双空题、12 道综合题 |
 
 原有 12 套模拟卷保留 504 道题，另有 10 个专题、39 节考点讲义、6 个互动实验。每套满分 100 分，倒计时 120 分钟。二级每卷含 10 道公共基础单选题。三级每道综合题含 20 空，题库总数按整题统计。
 
 ### 二级 WPS 上机
 
-在「模拟考场」选一套不限时练习，跳到第 21 至 23 题。下载素材，用 WPS 打开副本完成要求，按原格式保存，再点「检查我的文件」。[WPS 素材包](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.1.0/NCRE-Practice-v1.1.0-WPS.zip)内共有 65 份起始文件、18 份模拟卷参考文件和 16 份历年专题公式参考。
+在「模拟考场」选一套不限时练习，跳到第 21 至 23 题。下载素材，用 WPS 打开副本完成要求，按原格式保存，再点「检查我的文件」。[WPS 素材包](https://github.com/Leonhard-Euler271/ncre-practice/releases/download/v1.2.0/NCRE-Practice-v1.2.0-WPS.zip)内共有 65 份起始文件、18 份模拟卷参考文件和 16 份历年专题公式参考。
 
 - 历年专题含 15 份文字、16 份表格、16 份演示素材。每份提供 4 步实操讲解。表格可辅助检查 36 列公式，文字和演示按步骤自评。官方样题另有 32 步对照讲解。
 - 模拟卷的六个项目覆盖校园阅读季、河岸观测、创客作品展、志愿服务月、城市漫游和数字工坊。
@@ -72,6 +87,7 @@ v1.1.0 收录 **285 则题解**，分 16 组。每则都标有原始题号、页
 ## 数据和隐私
 
 - 练习、原题对照卡、笔记、错题、收藏和每科最近 60 份答卷保存在本机浏览器。没有账号、后台同步或统计脚本。所选 WPS 文件在本地解析，文件本身不写入学习备份。
+- 公开版与个人版在同一浏览器内分开记进度。个人题库导入后仅存入当前站点的 IndexedDB。学习记录备份不包含题库或原文件。离线个人版直接读取自身内置的题库。
 - 在线版、不同浏览器和不同路径的离线版可能各有独立记录。更换设备、升级离线版或清除网站数据前，请先通过「设置与备份」导出 JSON。恢复前会提示覆盖两科数据。
 - 复习空间可搜索题目和笔记，也可把筛选结果导出为 CSV 或 Markdown。请勿把个人备份或练习成品传入公开仓库。
 - 在线版首次成功缓存后可断网重开，缓存可能被浏览器清理。长期离线学习建议保留发布页里的离线压缩包。
@@ -89,7 +105,7 @@ v1.1.0 收录 **285 则题解**，分 16 组。每则都标有原始题号、页
 
 ## 开发与反馈
 
-使用 Node.js 22.12 或更高版本。运行 `npm ci` 后执行 `npm run dev`，在浏览器打开 [本地预览](http://127.0.0.1:4199/)。日常构建使用仓库内的现成素材，Python 仅用于重新生成上机文件。
+使用 Node.js 22.12 或更高版本。运行 `npm ci` 后执行 `npm run dev`，在浏览器打开 [本地预览](http://127.0.0.1:4199/)。日常构建使用仓库内的现成素材，Python 用于可选的素材生成与本机资料整理。
 
 - [目录结构、题库编写、测试与发布](docs/BUILD.md)
 - [运行依赖的第三方许可](THIRD_PARTY_NOTICES.txt)

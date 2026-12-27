@@ -27,6 +27,9 @@ try {
   await grab('home')
   if (process.argv.includes('--home')) process.exitCode = 0
   else {
+    await page.goto(path + '#library/wps')
+    await page.locator('.kit-cover').first().waitFor()
+    await grab('library', false)
     await page.goto(path + '#archive')
     await page.locator('.a-collection').first().waitFor()
     await grab('archive', false)

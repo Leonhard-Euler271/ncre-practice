@@ -19,6 +19,12 @@ test('automated WCAG checks on the dashboard, practice, review, tools and dark m
     }
   }
   await audit('home')
+  await page.goto('/ncre-practice/#library/wps')
+  await page.locator('.kit-cover').first().waitFor()
+  await audit('library')
+  await page.locator('.kit-cover').last().click()
+  await page.locator('.kit-parts').waitFor()
+  await audit('kit')
   await page.locator('a[href="#study"]').click()
   await page.locator('.builder').waitFor()
   await audit('study')
@@ -45,6 +51,9 @@ test('automated WCAG checks on the dashboard, practice, review, tools and dark m
   await page.locator('a[href="#home"]').click()
   await page.locator('.hero').waitFor()
   await audit('dark')
+  await page.goto('/ncre-practice/#library/embedded-mine')
+  await page.locator('.local-tools').waitFor()
+  await audit('import-dark')
   await page.goto('/ncre-practice/#archive/102-embedded-102-case')
   await page.locator('.a-sheet button[type="submit"]').click()
   await audit('reference-dark')

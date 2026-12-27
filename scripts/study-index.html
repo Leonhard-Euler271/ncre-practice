@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>考点速查 · 等考研习室</title>
+<style>
+:root{color-scheme:light;--ink:#172744;--sub:#50617e;--line:#dbe4f0;--primary:#2354ca;--sea:#096557;--paper:white;--bg:#f4f7fc;--blue:#eef3ff;--green:#e6f7f2}
+*{box-sizing:border-box}body{margin:auto;width:min(1100px,92%);background:var(--bg);color:var(--ink);font:16px/1.68 system-ui,"Microsoft YaHei",sans-serif}
+a,button,input{color:var(--primary);font:inherit}a{ text-decoration:none }a:hover{text-decoration:underline}button,summary{cursor:pointer}
+header,.row,.top,.filter,nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:30px 0 14px}h1{font-size:clamp(28px,3vw,38px);margin:6px 0;line-height:1.3}small{display:block;color:var(--sub);font-size:13px}
+header small{color:var(--primary);font-weight:700;letter-spacing:.13em}nav{font-size:14px;flex-wrap:wrap}
+header p,.tools p,footer{color:var(--sub);font-size:14px;margin:5px 0}
+.tools{position:sticky;top:0;padding:12px 0;background:var(--bg);z-index:2}
+input{width:100%;border:1px solid #c0cde1;border-radius:12px;padding:12px 15px;color:var(--ink);background:var(--paper)}
+button,.go,nav a{border-radius:10px;font-weight:550;padding:8px 13px;background:var(--paper);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.go{color:var(--sea);background:var(--green);border:none}.top button{color:var(--primary)}
+.filter{flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:12px 0}
+button:hover,button[aria-pressed=true],nav a:first-child{background:var(--primary);color:var(--paper);border-color:var(--primary)}
+#results{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:12px}
+article{min-width:0;border-radius:14px;border:1px solid var(--line);background:var(--paper);scroll-margin-top:230px}
+.ref,.row{min-width:0}.row{padding:14px 18px}.ref{flex:1}.ref b{color:var(--ink)}
+summary{display:block;padding:14px 42px 14px 18px;position:relative}summary::after{content:'+';color:var(--primary);position:absolute;top:19px;right:18px;font-size:22px}
+details[open] summary{border-bottom:1px solid var(--line);color:var(--primary);font-size:20px}
+details[open] summary::after{content:'−'}
+article:has(details[open]){grid-column:1/-1;border-color:var(--primary)}
+.body{padding:20px;overflow-wrap:anywhere}.body .go{float:right}.body p{margin:8px 0}.body h3{font-size:18px;margin:22px 0 8px}.body h4{font-size:16px;margin:14px 0 5px}
+img{max-width:100%;height:auto;display:block;margin:16px auto;border-radius:6px}footer{margin:32px 0 50px}
+@media(max-width:760px){#results{grid-template-columns:1fr}.tools{position:static}header{flex-direction:column;align-items:start;padding-top:18px}
+.filter{gap:6px}button,.go{padding:7px 10px;font-size:13px}.row{padding:14px}.body{padding:15px}article{scroll-margin:12px}}
+@media print{.tools,nav,.go,footer{display:none}#results{display:block}article{margin:10px 0;break-inside:avoid}img{max-height:220mm}}
+</style></head>
+<body>
+<header><div><small>NCRE　/　个人资料</small><h1>考点速查</h1>
+<p>@@REFS@@ 个 PDF 定位 · 67 节嵌入式笔记 · 426 张原图</p></div>
+<nav><a href="@@APP@@#library">回到套卷</a><a href="./资料导航.html">资料导航</a></nav></header>
+<div class="tools">
+<div class="top"><input type="search" aria-label="搜索考点" placeholder="搜索函数、操作或知识点，如 COUNTIFS、分节、ARM、串口" autocomplete="off"><button id="clear">重置</button></div>
+<div class="filter" role="group" aria-label="资料分类">
+<button data-tab="all">全部</button><button data-tab="wps">二级 WPS</button><button data-tab="word">文字</button><button data-tab="sheet">表格与函数</button><button data-tab="slides">演示</button>
+<button data-tab="embedded">三级笔记 PDF</button><button data-tab="chapters">五章图文</button></div>
+<div class="filter" id="sub" hidden style="display:none"><button data-tab="digital">第一章 · 系统</button><button data-tab="arm">第二章 · ARM</button><button data-tab="hardware">第三章 · 硬件</button><button data-tab="os">第四章 · 软件</button><button data-tab="tools">第五章 · 开发</button></div>
+<p id="amount" role="status">选择考点打开原 PDF，或展开小节查看原资料。</p>
+</div>
+<main id="results">@@CONTENT@@</main>
+<footer>PDF 页码按文件从 1 开始计算，浏览器的阅读器可能忽略页码定位。WPS 按考点标签查找，嵌入式按文字检索，图片内文字未作识别。图文摘自本机文档，保留原有内容及可能的笔误，插图可在新标签页查看。请保留同目录的章节插图文件夹。</footer>
+<script>
+const input=document.querySelector('input')
+const tabs=[...document.querySelectorAll('[data-tab]')]
+const category=document.querySelector('#sub')
+const chapters=['digital','arm','hardware','os','tools']
+const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\-_/·]+/g,'').replaceAll('μ','u').replaceAll('ucosll','ucosii')
+const rows=[...document.querySelectorAll('article')].map(a=>({el:a,tag:a.dataset.topic,t:clean(a.textContent+(a.dataset.search||''))}))
+let chosen='all'
+function apply(){
+ const key=clean(input.value)
+ let found=0
+ for(const r of rows){
+   const active=chosen==='all'||chosen===r.tag||chosen==='wps'&&['word','sheet','slides'].includes(r.tag)||chosen==='chapters'&&chapters.includes(r.tag)
+   r.el.hidden=!(active&&r.t.includes(key));if(!r.el.hidden)found++
+ }
+ document.getElementById('amount').textContent=found?'找到 '+found+' 项。点击 PDF 标题查阅原页，图文小节可直接展开。':'当前分类没有匹配的考点，请切换到全部或缩短关键词。'
+ tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.tab===chosen)))
+ const show=chosen==='chapters'||chapters.includes(chosen)
+ category.hidden=!show;category.style.display=show?'flex':'none'
+}
+function pick(tab){
+ chosen=tabs.some(t=>t.dataset.tab===tab)?tab:'all'
+ apply()
+ window.scrollTo(0,0)
+}
+tabs.forEach(t=>t.addEventListener('click',()=>pick(t.dataset.tab)))
+document.getElementById('clear').onclick=()=>{input.value='';pick('all');input.focus()}
+input.addEventListener('input',()=>{apply();window.scrollTo(0,0)})
+pick(location.hash.slice(1))
+</script></body></html>

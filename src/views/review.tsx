@@ -21,6 +21,7 @@ import { courses, getItems } from '../bank'
 import { isWrong, type Course } from '../core/state'
 import { results } from '../core/grading'
 import { kinds, topics, syllabusTopics, type Question, formatTime, pad, today, range } from '../core/model'
+import { refLabel } from '../core/pack'
 import { reviewExport } from '../core/files'
 import { QuestionBody } from './question'
 import { PageHeading, Modal, SectionTitle, Meter, Empty, ToggleStar } from './common'
@@ -42,6 +43,9 @@ import { originText, groups } from '../bank/archive/sources'
 function searchText(q: Question, c: Course) {
   return [
     q.stem,
+    q.label,
+    q.personal?.refs.map(refLabel).join(' '),
+    q.personal?.context,
     q.origin ? originText(q.origin) : '',
     topics[q.topic],
     c.notes[q.id],
@@ -50,7 +54,7 @@ function searchText(q: Question, c: Course) {
     ...(q.kind === 'choice'
       ? q.options
       : q.kind === 'lab'
-        ? q.steps.map((s) => s.text)
+        ? q.steps.flatMap((s) => [s.text, s.hint])
         : [q.code, q.program, ...q.fields.map((f) => f.prompt)]),
   ]
     .join(' ')
@@ -231,7 +235,9 @@ function List({ tab }: { tab: ReviewTab }) {
                           <span class="badge">{kinds[q.kind]}</span>
                           <span>{topics[q.topic]}</span>
                           <span>
-                            {q.origin ? groups[q.origin.group].year + ' · 变式' : '卷 ' + pad(q.paper)}
+                            {q.origin
+                              ? groups[q.origin.group].year + ' · 变式'
+                              : (q.label ?? '卷 ' + pad(q.paper))}
                           </span>
                           {p && (
                             <span class={p.last === q.points ? 'good' : 'bad'}>
@@ -291,7 +297,7 @@ function List({ tab }: { tab: ReviewTab }) {
       {selected && (
         <Modal
           large
-          title={'卷 ' + pad(selected.paper) + ' · ' + topics[selected.topic]}
+          title={(selected.label ?? '卷 ' + pad(selected.paper)) + ' · ' + topics[selected.topic]}
           close={() => pick(null)}
         >
           <QuestionBody key={selected.id} q={selected} r={latest?.answers[selected.id]} show inModal />

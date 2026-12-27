@@ -412,8 +412,11 @@ function ReportBody({ s }: { s: Attempt }) {
           学习记录
         </button>
         <span class="divider" /> <h2>答题报告</h2>
-        <button class="btn outline small right" onClick={() => go('home')}>
-          返回首页
+        <button
+          class="btn outline small right"
+          onClick={() => (s.fromLibrary ? go('library', s.fromLibrary) : go('home'))}
+        >
+          {s.fromLibrary ? (s.fromLibrary.includes('-book-') ? '返回题册' : '返回套卷') : '返回首页'}
         </button>
       </div>
       <section class="card scoreboard">

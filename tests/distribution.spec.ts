@@ -19,6 +19,19 @@ test('portable releases include the current guide, material bank, checksums and 
   const name = 'NCRE-Practice.html'
   expect(sha(files[name])).toEqual(sha(read(name)))
   const html = strFromU8(files[name])
+  expect(html).not.toContain('id="personal-pack"')
+  const printable = Object.keys(files).filter((n) => n.startsWith('分套试卷/'))
+  expect(printable).toHaveLength(22)
+  for (const k of printable) {
+    const s = strFromU8(files[k])
+    expect(s).not.toMatch(/<script|file:\/\/\/|<iframe/i)
+    expect(s.match(/<article /g)).toHaveLength(k.includes('二级') ? 46 : 122)
+  }
+  expect(
+    Object.keys(files).filter(
+      (n) => n.includes('个人题库') || n.includes('资料导航') || n.includes('个人版'),
+    ),
+  ).toHaveLength(0)
   expect(html).not.toMatch(/<(?:script|link|img)\b[^>]*(?:src|href)=["'](?:https?:)?\/\//i)
   expect(html).not.toContain('rel="manifest"')
   for (const dep of ['lucide-preact', 'zod', 'preact', 'fflate']) {
@@ -26,6 +39,7 @@ test('portable releases include the current guide, material bank, checksums and 
   }
   const docs = unzipSync(read(prefix + '-WPS.zip'))
   const keys = Object.keys(docs)
+  expect(keys.filter((k) => k.startsWith('分套试卷/'))).toHaveLength(16)
   for (const folder of ['实操素材', '参考文件']) {
     for (const ext of ['docx', 'xlsx', 'pptx']) {
       expect(keys.filter((k) => k.startsWith(folder + '/') && k.endsWith('.' + ext))).toHaveLength(6)

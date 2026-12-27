@@ -35,6 +35,11 @@ export function accepts(field: Field, value: string) {
   return field.answers.some((key) => {
     key = normalize(key)
     switch (field.mode) {
+      case 'compact': {
+        const squash = (s: string) => s.replace(/\s/g, '').replace(/×/g, '*').toLowerCase()
+        if (/^0x[\da-f]+$/i.test(key) && /^0x[\da-f]+$/i.test(answer)) return hex(answer) === hex(key)
+        return squash(key) === squash(answer)
+      }
       case 'exact':
         return answer === key
       case 'number':
@@ -57,6 +62,13 @@ export function grade(q: Question, response?: Response): Grade {
       : q.kind === 'lab'
         ? q.steps.map((_, i) => items[i] === 'yes')
         : q.fields.map((field, i) => accepts(field, items[i]))
+  if (
+    q.kind === 'fill' &&
+    q.personal?.refs.some(([v, n]) => v === 'r1' && n === 41) &&
+    accepts(q.fields[0], items[1]) &&
+    accepts(q.fields[1], items[0])
+  )
+    parts.fill(true)
   const points = parts.reduce((sum, ok, i) => sum + (ok ? (q.kind === 'lab' ? q.steps[i].points : 1) : 0), 0)
   return {
     points,
@@ -80,7 +92,9 @@ export function results(qs: Question[], answers: Answers) {
 export function answerText(q: Question) {
   if (q.kind === 'choice') return letters[q.answer] + '. ' + q.options[q.answer]
   if (q.kind === 'lab')
-    return q.steps.map((s, i) => `${i + 1}. ${s.text}（${s.points} 分）\n   ${s.hint}`).join('\n')
+    return q.steps
+      .map((s, i) => `${s.sourceNo ?? i + 1}. ${s.text}（${s.points} 分）\n   ${s.hint}`)
+      .join('\n')
   return q.fields
     .map(
       (f, i) =>

@@ -368,6 +368,6 @@ export const originText = (o: Origin) =>
 export const titleOf = (q: Question) =>
   q.origin
     ? groups[q.origin.group].date + ' · ' + q.origin.focus
-    : '模拟卷 ' + String(q.paper).padStart(2, '0')
+    : (q.label ?? '模拟卷 ' + String(q.paper).padStart(2, '0'))
 export const sheetsAnswer = (o: Origin) =>
   o.fields.map((x, i) => (o.fields.length > 1 ? '（' + (i + 1) + '）' : '') + x.answers[0]).join('　')
