@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.webp binary
+*.ico binary
+docs/index.html linguist-generated=true -diff
+docs/sw.js linguist-generated=true
+docs/icon* linguist-generated=true
+docs/manifest.webmanifest linguist-generated=true

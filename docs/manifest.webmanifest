@@ -1,0 +1,10 @@
+{
+  "name":"等考研习室 · 二级 WPS 与三级嵌入式","short_name":"等考研习室","lang":"zh-CN",
+  "description":"全国计算机等级考试双科练习",
+  "start_url":"./","scope":"./","display":"standalone","theme_color":"#315ff0","background_color":"#f4f6fb",
+  "icons":[
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}
+  ]
+}

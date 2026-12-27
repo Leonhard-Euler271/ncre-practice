@@ -1,0 +1,38 @@
+{
+  "name": "ncre-practice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "计算机等级考试研习室 · 二级 WPS Office 与三级嵌入式系统开发技术",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pages": "node scripts/build.mjs --pages",
+    "icons": "node scripts/icons.mjs",
+    "capture": "node scripts/capture.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"tests/*.ts\" \"scripts/*.{mjs,js}\" playwright.config.ts tsconfig.json package.json",
+    "dev": "node scripts/serve.mjs --watch",
+    "preview": "node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "lucide-preact": "0.577.0",
+    "preact": "10.29.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}
