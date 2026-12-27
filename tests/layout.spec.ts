@@ -29,7 +29,7 @@ test('responsive screens · all routes fit phone, tablet, landscape and laptop w
           }
         }
         for (const el of document.querySelectorAll(
-          '.global-inner,.session-bar,.q-action,.hero h1,.tool-readout,.row-summary,.daily-main,.q-toolbar,.tool-box,.paper-card,.brand,.timer,.topic-row,.q-meta,.section-head,.subject-switch,.topics-list',
+          '.global-inner,.a-index-body,.a-actions,.a-side,.a-filters,.a-page-controls,.a-variant,.a-content,.a-collection,.session-bar,.q-action,.hero h1,.tool-readout,.row-summary,.daily-main,.q-toolbar,.tool-box,.paper-card,.brand,.timer,.topic-row,.q-meta,.section-head,.subject-switch,.topics-list',
         )) {
           if (el.scrollWidth > el.clientWidth + 2)
             report.push(el.tagName + '.' + el.className + ' +' + (el.scrollWidth - el.clientWidth))
@@ -42,7 +42,16 @@ test('responsive screens · all routes fit phone, tablet, landscape and laptop w
   await page.goto(offline)
   for (const subject of ['wps', 'embedded']) {
     if (subject === 'embedded') await page.getByRole('button', { name: '三级 嵌入式' }).click()
-    for (const route of ['home', 'study', 'papers', 'review/all', 'history', 'tools']) {
+    for (const route of [
+      'home',
+      'study',
+      'papers',
+      'archive',
+      subject === 'wps' ? 'archive/101-wps-101-sheet1' : 'archive/102-embedded-102-case',
+      'review/all',
+      'history',
+      'tools',
+    ]) {
       await page.goto(offline + '#' + route)
       await page.waitForFunction(
         (hash) => document.querySelector('nav a.active')?.getAttribute('href') === '#' + hash,

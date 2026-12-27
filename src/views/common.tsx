@@ -55,6 +55,7 @@ export const topicIcons = {
 const nav = [
   ['home', '学习首页', Home, '首页'],
   ['study', '专项练习', BookOpen, '专项'],
+  ['archive', '历年题解', Library, '历年'],
   ['papers', '模拟考场', ClipboardList, '模考'],
   ['tools', '互动实验', FlaskConical, '实验'],
   ['review', '复习空间', BookMarked, '复习'],
@@ -368,7 +369,7 @@ export function Footer() {
       <div class="align gap8">
         <span>等考研习室</span>
         <span>·</span>
-        <span>原创模拟练习，非官方题库</span>
+        <span>独立学习项目 · 样题与历年资料均标注来源</span>
       </div>
       <OfficialLinks sub={sub} />
       <a href="https://github.com/Leonhard-Euler271/ncre-practice" target="_blank" rel="noopener noreferrer">
@@ -555,7 +556,7 @@ export function Settings() {
           题库与资料
         </h3>
         <p>
-          v1.0.0 · 两科各 6
+          v1.1.0 · 历年题解与配套练习、两科各 6
           套原创模拟卷，题型与分值依据教育部教育考试院公布的大纲。操作题为文件辅助检查与自评，得分仅用于学习。
         </p>
         <OfficialLinks sub={sub} />

@@ -19,6 +19,8 @@ import { courses, papers, quick, getItems } from '../bank'
 import { subjects, pad, today, syllabusTopics, topics, range } from '../core/model'
 import { pickQuestions, isWrong } from '../core/state'
 import { results } from '../core/grading'
+import { archiveOf } from '../bank/archive'
+import { BookOpenCheck } from 'lucide-preact'
 import { labsZip } from '../core/files'
 import { guide } from '../bank/guide'
 import { TopicIcon, SectionTitle, PageHeading, Meter, Ring, OfficialLinks } from './common'
@@ -160,6 +162,18 @@ export function Home() {
       </section>
       <Daily />
       <div class="stack">
+        <button class="home-lab card archive-home" onClick={() => go('archive')}>
+          <span class="topic-symbol common">
+            <BookOpenCheck size={22} />
+          </span>
+          <span class="flex1">
+            <strong>历年题解</strong>
+            <span class="archive-home-detail">官方样题与历年资料 · {archiveOf(sub).length} 道配套练习</span>
+          </span>
+          <span class="link right nowrap">
+            查题解 <ChevronRight size={16} />
+          </span>
+        </button>
         <section class="card catalog">
           <SectionTitle title="专项练习" more="全部专项" onClick={() => go('study')} />
           <div>
@@ -270,7 +284,15 @@ export function Papers() {
     <div class="stack">
       <PageHeading title="模拟考场" subtitle="每套 100 分，限时模考 120 分钟。也可以不限时练习，逐题看解析。">
         {ws && (
-          <button class="btn outline" onClick={() => labsZip(courses.wps, '二级WPS-六套实操素材')}>
+          <button
+            class="btn outline"
+            onClick={() =>
+              labsZip(
+                courses.wps.filter((q) => !q.origin),
+                '二级WPS-六套实操素材',
+              )
+            }
+          >
             <ArrowDownToLine size={16} />
             全部实操素材
           </button>

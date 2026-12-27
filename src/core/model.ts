@@ -42,6 +42,7 @@ export const syllabusTopics: Record<Subject, Topic[]> = {
 export const kinds = { choice: '单选题', fill: '填空题', case: '综合题', lab: '操作题' }
 export type Kind = keyof typeof kinds
 type Base = {
+  origin?: import('../bank/archive/sources').Origin
   id: string
   subject: Subject
   paper: number

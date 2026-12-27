@@ -36,7 +36,9 @@ const progress = z.object({
   due: time,
 })
 const daily = z.object({ items: z.number().int().nonnegative(), full: z.number().int().nonnegative() })
+const sheet = z.object({ values: z.array(z.string().max(160)).max(20), checked: z.boolean() })
 const course = z.object({
+  sheets: z.record(key, sheet).optional(),
   current: session.nullable(),
   history: z.array(attempt).max(60),
   stars: z.array(key).max(1000),
@@ -185,6 +187,11 @@ function verifyCourse(c: Course, sub: Subject, bank: Map<string, Question>) {
   }
   ;[...c.stars, ...Object.keys(c.notes), ...Object.keys(c.progress)].forEach(find)
   if (new Set(c.stars).size !== c.stars.length) throw Error('重复的收藏')
+  for (const [id, entry] of Object.entries(c.sheets ?? {})) {
+    const q = find(id)
+    if (!q.origin || entry.values.length !== q.origin.fields.length) throw Error('资料对照记录不正确')
+    if (q.kind === 'choice' && !/^[A-D]?$/.test(entry.values[0])) throw Error('资料选项不正确')
+  }
   for (const [id, p] of Object.entries(c.progress)) {
     if (p.last > find(id).points || p.right > p.tries || p.streak > p.right) throw Error('进度不正确')
   }

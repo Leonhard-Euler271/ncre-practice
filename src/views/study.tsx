@@ -18,6 +18,7 @@ import { pickQuestions } from '../core/state'
 import { guide } from '../bank/guide'
 import { PageHeading, TopicIcon, SectionTitle, Meter } from './common'
 import { ResumeBanner } from './home'
+import { groups } from '../bank/archive/sources'
 import { downloadLab } from '../core/files'
 
 export function Study() {
@@ -92,7 +93,7 @@ function TaskList({ items }: { items: Question[] }) {
   return (
     <section class="card tasks">
       <SectionTitle title={ws ? '上机操作题' : '综合题训练'}>
-        <span class="caption">{ws ? '含素材和参考文件' : '每题 20 空'}</span>
+        <span class="caption">{ws ? '含练习素材与操作提示' : '每题 20 空'}</span>
       </SectionTitle>
       {ws && valid.length > 1 && (
         <div class="segments fit">
@@ -104,13 +105,14 @@ function TaskList({ items }: { items: Question[] }) {
         </div>
       )}
       {shown.map((q) => {
-        const title = papers[sub][q.paper - 1].title
+        const title = q.origin?.focus ?? papers[sub][q.paper - 1].title
         return (
           <div class="task-row">
-            <span class="mini-number">{pad(q.paper)}</span>
+            <span class="mini-number">{q.origin ? '题解' : pad(q.paper)}</span>
             <div class="flex1">
               <h3>{title}</h3>
               <p>
+                {q.origin && groups[q.origin.group].date + ' · '}
                 {q.points} 分 · {q.kind === 'lab' ? q.steps.length + ' 个检查项' : '20 个填空'}{' '}
                 {course.progress[q.id] && ' · 最近 ' + course.progress[q.id].last + ' 分'}
               </p>
@@ -178,7 +180,7 @@ function PracticeBuilder({ pool, topic }: { pool: Question[]; topic?: Topic }) {
         <option value="smart">错题与到期复习优先</option>
         <option value="new">只练未做题</option>
         <option value="random">随机抽题</option>
-        <option value="order">按卷号顺序</option>
+        <option value="order">按题库顺序</option>
       </select>
       <label>
         题量 <span class="caption">可选 {candidates.length} 题</span>

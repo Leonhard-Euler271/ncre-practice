@@ -27,6 +27,16 @@ try {
   await grab('home')
   if (process.argv.includes('--home')) process.exitCode = 0
   else {
+    await page.goto(path + '#archive')
+    await page.locator('.a-collection').first().waitFor()
+    await grab('archive', false)
+    await page.goto(path + '#archive/101')
+    await page.locator('.a-sheet button[type=submit]').click()
+    await grab('source', false)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await grab('source-mobile', false)
+    await page.setViewportSize({ width: 1440, height: 970 })
+    await page.goto(path + '#home')
     await page.getByText('开始今日练习', { exact: true }).click()
     await page.locator('.q-stem').waitFor()
     await page.locator('.option').first().click()

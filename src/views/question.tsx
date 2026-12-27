@@ -15,7 +15,9 @@ import {
 import { letters, kinds, topics, type Question, type Lab, type Written, pad, type Field } from '../core/model'
 import { type Response, grade } from '../core/grading'
 import { inspect, maxFileBytes } from '../core/inspect'
-import { downloadLab } from '../core/files'
+import { groups, sourceLabel } from '../bank/archive/sources'
+import { SourceRecap } from './source'
+import { downloadLab, material } from '../core/files'
 import { useApp } from '../app-state'
 import { Modal, Note, ToggleStar } from './common'
 import { guide } from '../bank/guide'
@@ -77,6 +79,11 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
         </div>
       </div>
       {notes && <Note id={q.id} auto />}
+      {q.origin && (
+        <div class="origin-tag">
+          {groups[q.origin.group].date} · {sourceLabel(q.origin)} · 配套变式
+        </div>
+      )}
       <h2 class="q-stem">{q.stem}</h2>
       {q.kind === 'choice' ? (
         <div class="options" role="group" aria-label="备选答案">
@@ -208,7 +215,13 @@ export function QuestionBody({ q, r, show, set, exam = false, inModal = false }:
           {tips && <MiniLesson q={q} />}
         </div>
       )}
-      {show && q.kind === 'lab' && <MorePractice q={q} />}
+      {show && q.origin && (
+        <details class="origin-recap">
+          <summary>回看来源与对照解析</summary>
+          <SourceRecap q={q} origin={q.origin} />
+        </details>
+      )}
+      {show && q.kind === 'lab' && !q.origin && <MorePractice q={q} />}
       {show && inModal && !notes && <Note id={q.id} />}
     </div>
   )
@@ -345,7 +358,11 @@ function LabBody({
       if (file.size > maxFileBytes) throw Error('仅检查 10 MiB 以内的文件。可压缩素材或手动核对。')
       if (!file.name.toLowerCase().endsWith('.' + q.file.split('.').at(-1)))
         throw Error('本题请选择与下载素材相同扩展名的文件。')
-      const result = inspect(new Uint8Array(await file.arrayBuffer()), q)
+      const result = inspect(
+        new Uint8Array(await file.arrayBuffer()),
+        q,
+        q.origin && auto ? material(q, true) : undefined,
+      )
       if (show) setAgain(result)
       else if (sid && set) {
         const values = q.steps.map((step, i) => (!step.rule ? selected[i] || '' : result[i] ? 'yes' : ''))
@@ -366,14 +383,16 @@ function LabBody({
             <ArrowDownToLine size={16} />
             下载素材
           </button>
-          <button class="btn outline small" disabled={loading} onClick={() => picker.current?.click()}>
-            <FileSearch size={16} />
-            {loading ? '检查中…' : show ? '再次检查文件' : '检查我的文件'}
-          </button>
-          {show && (
+          {auto > 0 && (
+            <button class="btn outline small" disabled={loading} onClick={() => picker.current?.click()}>
+              <FileSearch size={16} />
+              {loading ? '检查中…' : show ? '再次检查文件' : '检查我的文件'}
+            </button>
+          )}
+          {show && auto > 0 && (
             <button class="btn soft small" onClick={() => downloadLab(q, true)}>
               <FileCheck2 size={16} />
-              参考文件
+              {q.origin ? '公式参考' : '参考文件'}
             </button>
           )}
           <input
@@ -388,16 +407,28 @@ function LabBody({
             }}
           />
         </div>
-        <p>
-          用 WPS 编辑并保存「{q.file}」，再选回本机文件。仅在浏览器内检查，文件不上传。
-          {show ? '重新检查不会改变已记录的分数。' : '也可逐项自评。重新检查会替换可检查项的勾选状态。'}
-        </p>
-        <p>
-          支持辅助检查 {auto} 项，其余 {q.steps.length - auto} 项需自评。
-          {q.topic === 'sheet'
-            ? '按参考公式结构匹配，等价写法请手动核对。'
-            : '不同版本的格式记录可能有差异，请逐项核实。'}
-        </p>
+        {auto === 0 ? (
+          <p>用 WPS 打开「{q.file}」，按下方提示完成并保存。本题按任务逐项自评，请在打印预览或放映中验收。</p>
+        ) : (
+          <>
+            <p>
+              用 WPS 编辑并保存「{q.file}」，再选回本机文件。仅在浏览器内检查，文件不上传。
+              {show ? '重新检查不会改变已记录的分数。' : '也可逐项自评。重新检查会替换可检查项的勾选状态。'}
+            </p>
+            <p>
+              支持辅助检查 {auto} 项，其余 {q.steps.length - auto} 项需自评。
+              {q.topic === 'sheet'
+                ? '按参考公式结构匹配，等价写法请手动核对。'
+                : '不同版本的格式记录可能有差异，请逐项核实。'}
+            </p>
+            {q.origin && (
+              <p>
+                检查“明细”表各公式列的第 2–9
+                行。请保留原始数据和表名。样式、图表、下拉与筛选等操作请手动验证。
+              </p>
+            )}
+          </>
+        )}
         {checks && (
           <div class="check-result" role="status">
             <CheckCircle2 size={16} />
@@ -481,7 +512,9 @@ function LabBody({
           其余项目记为未达成
         </button>
       )}
-      {show && <p class="caption">参考文件展示主要操作结果。目录、分页、动画等需在 WPS 中更新或放映复核。</p>}
+      {show && !q.origin && (
+        <p class="caption">参考文件展示主要操作结果。目录、分页、动画等需在 WPS 中更新或放映复核。</p>
+      )}
     </>
   )
 }

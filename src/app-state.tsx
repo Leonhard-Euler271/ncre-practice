@@ -17,7 +17,8 @@ import {
 import { type Subject, type Question } from './core/model'
 import { grade } from './core/grading'
 
-export type Page = 'home' | 'study' | 'papers' | 'review' | 'history' | 'tools' | 'practice' | 'report'
+export type Page =
+  'home' | 'study' | 'archive' | 'papers' | 'review' | 'history' | 'tools' | 'practice' | 'report'
 export type ReviewTab = 'wrong' | 'stars' | 'notes' | 'due' | 'all'
 export type CourseUpdate = (c: Course) => Course
 export type Confirmation = { title: string; body: string; ok: string; action: () => void; danger?: boolean }
@@ -25,7 +26,17 @@ type Request = { qs: Question[]; title: string; mode: Session['mode'] }
 export type Route = { page: Page; arg: string }
 const parseRoute = (): Route => {
   const [name, arg = ''] = location.hash.slice(1).split('/')
-  const page = ['home', 'study', 'papers', 'review', 'history', 'tools', 'practice', 'report'].includes(name)
+  const page = [
+    'home',
+    'study',
+    'archive',
+    'papers',
+    'review',
+    'history',
+    'tools',
+    'practice',
+    'report',
+  ].includes(name)
     ? (name as Page)
     : 'home'
   return { page, arg }

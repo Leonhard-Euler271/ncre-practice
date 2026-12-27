@@ -8,10 +8,11 @@ test('portable releases include the current guide, material bank, checksums and 
   const read = (name: string) => readFileSync('artifacts/' + name)
   const sha = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
   const sums = read('SHA256SUMS.txt').toString().trim().split('\n')
-  expect(sums).toHaveLength(3)
+  expect([3, 5]).toContain(sums.length)
   for (const row of sums) {
     const [hash, name] = row.trim().split('  ')
     expect(sha(read(name))).toBe(hash)
+    if (name.endsWith('.pdf')) expect(read(name).subarray(0, 5).toString()).toEqual('%PDF-')
   }
   const prefix = 'NCRE-Practice-v' + pkg.version
   const files = unzipSync(read(prefix + '-Offline.zip'))
@@ -29,6 +30,19 @@ test('portable releases include the current guide, material bank, checksums and 
     for (const ext of ['docx', 'xlsx', 'pptx']) {
       expect(keys.filter((k) => k.startsWith(folder + '/') && k.endsWith('.' + ext))).toHaveLength(6)
     }
+  }
+  expect(keys.filter((k) => k.startsWith('历年专题/实操素材/'))).toHaveLength(47)
+  expect(keys.filter((k) => k.startsWith('历年专题/公式参考/'))).toHaveLength(16)
+  for (const [label, total] of [
+    ['二级WPS', 127],
+    ['三级嵌入式', 158],
+  ] as const) {
+    const book = label + '-历年题解.html'
+    const notes = strFromU8(files[book])
+    expect(notes.match(/<article id=/g)).toHaveLength(total)
+    expect(notes).not.toContain('<script')
+    expect(sha(files[book])).toEqual(sha(read(book)))
+    if (total === 127) expect(sha(docs['历年专题/' + book])).toEqual(sha(files[book]))
   }
   const guide = readFileSync('docs/START.md', 'utf8').replace(/\r\n/g, '\n')
   for (const pack of [docs, files]) {

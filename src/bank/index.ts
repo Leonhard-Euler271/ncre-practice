@@ -1,3 +1,4 @@
+import { archiveOf } from './archive'
 import { set1 } from './embedded1'
 import { set2 } from './embedded2'
 import { set3 } from './embedded3'
@@ -23,8 +24,8 @@ export const papers: Record<Subject, Paper[]> = {
   })),
 }
 export const courses: Record<Subject, Question[]> = {
-  wps: papers.wps.flatMap((p) => p.items),
-  embedded: papers.embedded.flatMap((p) => p.items),
+  wps: [...papers.wps.flatMap((p) => p.items), ...archiveOf('wps')],
+  embedded: [...papers.embedded.flatMap((p) => p.items), ...archiveOf('embedded')],
 }
 export const questions = [...courses.wps, ...courses.embedded]
 export const bank = new Map(questions.map((q) => [q.id, q]))

@@ -303,7 +303,79 @@ function deckChecks(parts: Parts, lab: Lab) {
     fade: rest.length === 4 && rest.every((s) => !!one(one(s.root, 'transition'), 'fade')),
   }
 }
-export function inspect(raw: Uint8Array, lab: Lab): Record<string, boolean> {
+// Compare the original cells and every row of each formula column with the bundled guide.
+// We don't evaluate formulas, rely on cached results, or follow external workbook links.
+function archiveSheetChecks(parts: Parts, reference: Uint8Array, lab: Lab) {
+  const read = (src: Parts) => {
+    const path = 'xl/workbook.xml'
+    const inf = many(src.read(path), 'sheet')
+    const value = (node?: Element) =>
+      many(node, 't')
+        .map((t) => t.textContent ?? '')
+        .join('')
+    const strings = many(src.read('xl/sharedStrings.xml'), 'si').map(value)
+    const cell = (c: Element) => {
+      const v = one(c, 'v')?.textContent ?? ''
+      return attr(c, 't') === 's' ? strings[+v] : attr(c, 't') === 'inlineStr' ? value(c) : v
+    }
+    const grid = (name: string) => {
+      const info = inf.find((s) => attr(s, 'name') === name)
+      if (!info) return
+      const sheet = src.read(src.resolve(path, attr(info, 'id')))
+      const all = new Map<string, { raw: string; formula: string }>()
+      const shared = new Map<string, { prefix: string; formula: string }>()
+      for (const c of many(sheet, 'c')) {
+        const f = one(c, 'f'),
+          ref = attr(c, 'r')
+        if (f && attr(f, 't') === 'shared' && f.textContent && /^[A-I]2$/.test(ref))
+          shared.set(attr(f, 'si'), { prefix: ref[0], formula: f.textContent })
+      }
+      for (const c of many(sheet, 'c')) {
+        const f = one(c, 'f'),
+          ref = attr(c, 'r')
+        const root = f && attr(f, 't') === 'shared' && shared.get(attr(f, 'si'))
+        const formula = f
+          ? f.textContent ||
+            (root && root.prefix === ref[0] ? formulaAt(root.formula, Number(ref.slice(1))) : '')
+          : ''
+        all.set(ref, { raw: cell(c), formula })
+      }
+      return all
+    }
+    return { main: grid('明细'), source: grid('参数') }
+  }
+  const actual = read(parts),
+    expected = read(parseParts(reference))
+  if (!expected.main || !actual.main) throw projectError()
+  for (const name of ['main', 'source'] as const) {
+    const src = expected[name]
+    if (!src) continue
+    const sheet = actual[name]
+    if (!sheet) throw projectError()
+    for (const [ref, cell] of src) {
+      if (cell.formula || !cell.raw) continue
+      const input = sheet.get(ref)
+      if (!input || input.formula) throw projectError()
+      const decimal = (v: string) => v !== '' && /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i.test(v)
+      if (
+        cell.raw !== input.raw &&
+        (!decimal(input.raw) || !decimal(cell.raw) || Math.abs(+cell.raw - +input.raw) > 1e-10)
+      )
+        throw projectError()
+    }
+  }
+  const checks: Record<string, boolean> = {}
+  for (const { rule } of lab.steps)
+    if (rule) {
+      checks[rule] = Array.from({ length: 8 }, (_, i) => rule + (i + 2)).every((ref) => {
+        const match = expected.main!.get(ref)?.formula
+        const formula = actual.main!.get(ref)?.formula
+        return !!match && !!formula && canonicalFormula(match) === canonicalFormula(formula)
+      })
+    }
+  return checks
+}
+export function inspect(raw: Uint8Array, lab: Lab, reference?: Uint8Array): Record<string, boolean> {
   let parts: Parts
   try {
     parts = parseParts(raw)
@@ -311,8 +383,11 @@ export function inspect(raw: Uint8Array, lab: Lab): Record<string, boolean> {
     if (e instanceof Error && /[一-龥]/.test(e.message)) throw e
     throw Error('无法识别此文件。请另存为未加密的 ' + lab.file.split('.').pop() + ' 格式后再试。')
   }
-  const checks: Record<string, boolean> =
-    lab.topic === 'word'
+  if (lab.origin && !lab.steps.some((s) => s.rule)) return {}
+  if (lab.origin && !reference) throw Error('未载入公式参考，请手动核对。')
+  const checks: Record<string, boolean> = lab.origin
+    ? archiveSheetChecks(parts, reference!, lab)
+    : lab.topic === 'word'
       ? wordChecks(parts, lab)
       : lab.topic === 'sheet'
         ? sheetChecks(parts, lab)

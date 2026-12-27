@@ -3,16 +3,19 @@ import { useEffect } from 'preact/hooks'
 import { Provider, useApp } from './app-state'
 import { TopBar, Footer, ConfirmDialog, Settings, Status } from './views/common'
 import { Home, Papers } from './views/home'
+import { Archive } from './views/archive'
 import { Study } from './views/study'
 import { Tools } from './views/tools'
 import { Review, LearningHistory } from './views/review'
 import { Practice, Report } from './views/session'
 import { subjects } from './core/model'
 import './styles.css'
+import './archive.css'
 
 const pages = {
   home: Home,
   study: Study,
+  archive: Archive,
   papers: Papers,
   tools: Tools,
   review: Review,

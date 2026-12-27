@@ -1,4 +1,6 @@
 import { build } from 'esbuild'
+import { tsImport } from 'tsx/esm/api'
+const { guideHTML, fileMap } = await tsImport('../src/core/handbook.ts', import.meta.url)
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +22,25 @@ function pack() {
     files = {},
     starter = {},
     examples = {}
+  function addFile(name, data) {
+    const parts = unzipSync(data)
+    index[name] = {}
+    for (const [path, bytes] of Object.entries(parts)) {
+      const digest = hash(bytes)
+      const key = (table[digest] ??= String(Object.keys(table).length))
+      files[key] = bytes
+      index[name][path] = key
+    }
+  }
+  const archive = {},
+    payload = unzipSync(readFileSync(join(base, 'materials/archive.zip')))
+  for (const { path, name } of fileMap) {
+    if (!payload[path] || archive[name]) throw Error('Missing or repeated starter ' + path)
+    addFile('archive/' + path, payload[path])
+    archive[name] = payload[path]
+  }
+  if (Object.keys(archive).length !== Object.keys(payload).length)
+    throw Error('Archive material count does not match')
   const projects = JSON.parse(text('src/bank/projects.json'))
   for (const [i, p] of projects.entries())
     for (const ext of ['docx', 'xlsx', 'pptx'])
@@ -29,17 +50,10 @@ function pack() {
         const data = readFileSync(join(base, 'materials', name))
         const target = version === 'start' ? starter : examples
         target[id + '-' + p.name + '-' + { docx: '文档', xlsx: '数据', pptx: '演示' }[ext] + '.' + ext] = data
-        const parts = unzipSync(data)
-        index[name] = {}
-        for (const [path, bytes] of Object.entries(parts)) {
-          const digest = hash(bytes)
-          const key = (table[digest] ??= String(Object.keys(table).length))
-          files[key] = bytes
-          index[name][path] = key
-        }
+        addFile(name, data)
       }
   files['index.json'] = strToU8(JSON.stringify(index))
-  return { packed: Buffer.from(zipSync(files, fixed)).toString('base64'), starter, examples }
+  return { packed: Buffer.from(zipSync(files, fixed)).toString('base64'), starter, examples, archive }
 }
 function licenses() {
   return (
@@ -80,14 +94,14 @@ export async function buildApp() {
   })
   const css = outputFiles.find((v) => v.path.endsWith('.css')).text
   const script = outputFiles.find((v) => v.path.endsWith('.js')).text
-  const { packed, starter, examples } = pack()
+  const { packed, starter, examples, archive } = pack()
   const notices = licenses()
   const svg = text('public/icon.svg')
   const html = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>等考研习室 · 全国计算机等级考试</title>
-<meta name="description" content="二级 WPS Office 与三级嵌入式学习平台。原创模拟试卷、上机操作检查、互动实验和错题复习，支持本地离线使用。">
+<meta name="description" content="二级 WPS Office 与三级嵌入式学习平台。历年题解、官方样题对照、原创模拟试卷、上机操作检查、互动实验和错题复习，支持本地离线使用。">
 <meta name="theme-color" content="#315ff0">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(svg)}">
@@ -123,16 +137,29 @@ export async function buildApp() {
       copyFileSync(join(base, 'dist', file), join(base, 'docs', file))
     }
     write('THIRD_PARTY_NOTICES.txt', notices)
+    const { writeSources } = await import('./sources.mjs')
+    writeSources(base)
   }
   const prefix = 'NCRE-Practice-v' + meta.version
   const htmlName = 'NCRE-Practice.html'
   write('artifacts/' + htmlName, html)
+  const booklets = {}
+  for (const [sub, title] of [
+    ['wps', '二级WPS'],
+    ['embedded', '三级嵌入式'],
+  ]) {
+    const content = guideHTML(sub)
+    const filename = title + '-历年题解.html'
+    booklets[filename] = strToU8(content)
+    write('artifacts/' + filename, content)
+  }
   const guide = text('docs/START.md').replace(/\r\n/g, '\n')
   write(
     'artifacts/' + prefix + '-Offline.zip',
     zipSync(
       {
         [htmlName]: strToU8(html),
+        ...booklets,
         '使用说明.txt': strToU8('\uFEFF' + guide),
         'THIRD_PARTY_NOTICES.txt': strToU8(notices),
       },
@@ -143,6 +170,8 @@ export async function buildApp() {
     'artifacts/' + prefix + '-WPS.zip',
     zipSync(
       {
+        ...Object.fromEntries(Object.entries(archive).map(([n, v]) => ['历年专题/' + n, v])),
+        '历年专题/二级WPS-历年题解.html': booklets['二级WPS-历年题解.html'],
         ...Object.fromEntries(Object.entries(starter).map(([n, v]) => ['实操素材/' + n, v])),
         ...Object.fromEntries(Object.entries(examples).map(([n, v]) => ['参考文件/' + n, v])),
         '使用说明.txt': strToU8('\uFEFF' + guide),
@@ -156,7 +185,7 @@ export async function buildApp() {
     outputs.map((n) => hash(readFileSync(join(base, 'artifacts', n))) + '  ' + n).join('\n') + '\n',
   )
   console.log(
-    `NCRE ${meta.version} · offline ${Math.round(Buffer.byteLength(html) / 1024)} KiB · ${Object.keys(starter).length} starter files · ${version}`,
+    `NCRE ${meta.version} · offline ${Math.round(Buffer.byteLength(html) / 1024)} KiB · ${Object.keys(starter).length + fileMap.filter((f) => f.path.includes('/start.')).length} starter files · ${version}`,
   )
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await buildApp()

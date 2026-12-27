@@ -23,10 +23,19 @@ function solved(q: Question) {
 }
 
 test('bank IDs, stems, sections, feedback and offline files', () => {
-  assert.equal(bank.size, 504)
+  assert.equal(bank.size, 789)
+  assert.equal(questions.filter((q) => !q.origin).length, 504)
+  assert.deepEqual(
+    [courses.wps, courses.embedded].map((items) => items.filter((q) => !q.origin).length),
+    [138, 366],
+  )
+  assert.deepEqual(
+    [quick('wps'), quick('embedded')].map((items) => items.filter((q) => !q.origin).length),
+    [120, 360],
+  )
   assert.equal(new Set(questions.map((q) => q.stem)).size, questions.length)
-  assert.deepEqual([courses.wps.length, courses.embedded.length], [138, 366])
-  assert.deepEqual([quick('wps').length, quick('embedded').length], [120, 360])
+  assert.deepEqual([courses.wps.length, courses.embedded.length], [265, 524])
+  assert.deepEqual([quick('wps').length, quick('embedded').length], [200, 516])
   assert.deepEqual(new Set(Object.keys(guide)), new Set(Object.keys(topics)))
   let steps = 0,
     automatic = 0,
@@ -46,17 +55,20 @@ test('bank IDs, stems, sections, feedback and offline files', () => {
       for (const [i, letter] of letters.entries())
         assert.equal(grade(q, { values: [letter] }).full, i === q.answer)
     } else if (q.kind === 'lab') {
-      assert.ok(extensions[q.topic][q.paper - 1].every((s) => s.length > 0))
-      steps += q.steps.length
-      automatic += q.steps.filter((s) => s.rule).length
-      for (const s of q.steps) assert.ok(s.hint.length && s.text.length && s.points > 0)
-      for (const done of [false, true]) {
-        const bytes: Buffer = readFileSync('materials/' + materialKey(q.paper, q.topic, done))
-        assert.equal(bytes.subarray(0, 2).toString(), 'PK')
+      if (!q.origin) {
+        assert.ok(extensions[q.topic][q.paper - 1].every((s) => s.length > 0))
+        steps += q.steps.length
+        automatic += q.steps.filter((s) => s.rule).length
       }
+      for (const s of q.steps) assert.ok(s.hint.length && s.text.length && s.points > 0)
+      if (!q.origin)
+        for (const done of [false, true]) {
+          const bytes: Buffer = readFileSync('materials/' + materialKey(q.paper, q.topic, done))
+          assert.equal(bytes.subarray(0, 2).toString(), 'PK')
+        }
       assert.equal(grade(q, { values: ['yes', 'no'] }).points, q.steps[0].points)
     } else {
-      gaps += q.fields.length
+      if (!q.origin) gaps += q.fields.length
       assert.equal(partCount(q), q.kind === 'case' ? 20 : 2)
       for (const f of q.fields) {
         for (const a of f.answers) assert.ok(accepts(f, a), q.id + ' ' + f.prompt + ' ' + a)

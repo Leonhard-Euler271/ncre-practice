@@ -31,16 +31,18 @@ const tabs = {
   stars: ['收藏', '在题目右上角点星标，收藏值得再看的题目。', Star],
   notes: ['笔记', '在答题或解析页面记录解题思路，按关键词检索。', NotebookPen],
   due: ['待复习', '错题当天复习。连续答对后，下次复习间隔依次为 1、3、7、14、30 天。', CalendarClock],
-  all: ['全部题库', '搜索题干、选项、题目材料、考点与笔记。点击任一条目可查看原题和解析。', Files],
+  all: ['全部题库', '搜索题干、选项、题目材料、题源、考点与笔记。点击条目查看练习与解析。', Files],
 } as const
 export function Review() {
   const { route, sub } = useApp()
   const tab: ReviewTab = Object.hasOwn(tabs, route.arg) ? (route.arg as ReviewTab) : 'wrong'
   return <List key={sub + '-' + tab} tab={tab} />
 }
+import { originText, groups } from '../bank/archive/sources'
 function searchText(q: Question, c: Course) {
   return [
     q.stem,
+    q.origin ? originText(q.origin) : '',
     topics[q.topic],
     c.notes[q.id],
     q.id,
@@ -228,7 +230,9 @@ function List({ tab }: { tab: ReviewTab }) {
                         <div class="row-tags">
                           <span class="badge">{kinds[q.kind]}</span>
                           <span>{topics[q.topic]}</span>
-                          <span>卷 {pad(q.paper)}</span>
+                          <span>
+                            {q.origin ? groups[q.origin.group].year + ' · 变式' : '卷 ' + pad(q.paper)}
+                          </span>
                           {p && (
                             <span class={p.last === q.points ? 'good' : 'bad'}>
                               最近 {p.last}/{q.points} 分

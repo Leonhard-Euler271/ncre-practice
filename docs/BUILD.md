@@ -20,6 +20,10 @@ npm run dev
 | `src/bank/index.ts` | 组卷、科目、索引与答题卡分组 |
 | `src/bank/wps*.ts`、`src/bank/embedded*.ts` | 单选、双空及综合题 |
 | `src/bank/parser.ts`、`programs.ts` | 选项排列、答案类型和代码空号 |
+| `src/bank/archive/` | 题源、逐题推导、题号定位、独立变式与操作步骤 |
+| `src/core/handbook.ts`、`scripts/print-guides.mjs` | 离线 HTML 讲义与 PDF 打印输出 |
+| `scripts/sources.mjs` | 从同一题源生成仓库索引与分组 Markdown 题解 |
+| `materials/archive.zip` | 历年专题 47 份练习素材、16 份表格公式参考 |
 | `src/bank/guide.ts` | 专题讲义和例子 |
 | `src/bank/projects.json`、`labs.ts`、`extension.ts` | 项目参数、操作要求、逐项评分和拓展任务 |
 | `materials/01` 至 `materials/06` | 各卷原始素材 `start.*` 与参考文件 `example.*` |
@@ -44,16 +48,23 @@ npm run dev
 
 修订考试依据可参考[考试大纲目录](https://ncre.neea.edu.cn/html1/report/2412/185-1.htm)、[AAPCS32](https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst)、[GCC 编译阶段](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html)和 [μC/OS-II 内核文档](https://micrium.atlassian.net/wiki/spaces/osiidoc/pages/163854/Kernel%2BStructure)。新增内容应自编或已取得发布许可。若变更题意、分值、题目顺序或备份结构，需设计版本迁移并补充历史数据回归测试。
 
+### 历年题解的维护
+
+在 `src/bank/archive/sources.ts` 记录来源链接、日期口径与局限。新增资料组要同步更新 `archive/index.ts` 的顺序。`author.ts` 将题源答案与自编变式分开解析。选择题行首依次为原编号、专题、考点、原始答案、本站推导，剩余字段是独立变式的题干、选项与解析。可用 `※` 添加核对提示。填空题的两个来源答案分别占一列，综合题逐空写明字段、对照值和推导。
+
+请保留已发布的题目 ID。不同网页转载同一题时补充来源说明。不能确定考试年月时注明实际可核实的日期。来源题号的答案不参与变式计分。增加题目时检查题号、原页答案与推导、自编变式、题源锚点和备份恢复。运行 `npm run pages` 刷新 [索引](SOURCES.md) 和 `docs/answers/`，请勿直接编辑这些生成文件。
+
 ### 可选的素材生成
 
-仓库已经包含 36 份可编辑文件。仅在修改项目数据或模板后，使用独立的 Python 3.11+ 环境运行以下命令。生成器会更新 `materials` 下的同名文件，不要把个人作业保存在这里。
+仓库已包含模拟卷的 36 份文件与历年专题的 63 份文件。仅在修改项目数据或模板后，使用独立的 Python 3.11+ 环境运行以下命令。生成器会更新 `materials` 下的同名文件，不要把个人作业保存在这里。
 
 ```sh
 python -m pip install -r scripts/requirements-materials.txt
 python scripts/materials.py
+python scripts/archive-materials.py
 ```
 
-生成器写入固定元数据和工作簿公式缓存。插入图表、批注或字段时，建议额外做办公软件实机预览。v1.0.0 发布前对 36 份文件使用 Microsoft Open XML SDK 的 Office 2019 格式验证器进行了结构检查。结构校验不涉及最终渲染或放映。
+生成器写入固定元数据和工作簿公式缓存。插入图表、批注或字段时，建议额外做办公软件实机预览。v1.0.0 发布前对 36 份文件使用 Microsoft Open XML SDK 的 Office 2019 格式验证器进行了结构检查。v1.1.0 的 63 份专题文件也通过了相同的结构检查。结构校验不涉及最终渲染或放映。
 
 ## 测试
 
@@ -66,7 +77,7 @@ npm run test:e2e
 ```
 
 - `check` 依次做类型检查、Node 单元测试和生产构建。浏览器测试依赖此次生成的离线文件及压缩包。
-- `test:e2e` 使用临时浏览器配置，不依赖个人登录态。覆盖本机文件、断网缓存、双科切换、截止交卷、错题重练、备份恢复、WPS 辅助检查、六种实验、页面宽度和部分 WCAG 自动检查。
+- `test:e2e` 使用临时浏览器配置，不依赖个人登录态。覆盖本机文件、断网缓存、双科切换、截止交卷、错题重练、备份恢复、WPS 辅助检查、原题对照、变式隔离、历年题解跳转、六种实验、页面宽度和部分 WCAG 自动检查。
 - `npm run capture` 将演示截图写至 `artifacts/previews`。若更新 README 图片，选择合适的演示截图复制到 `docs/images`，避免使用个人进度或备份。
 - `npm run icons` 从源图标生成网页应用的两个 PNG 图标。`npm run format` 用 Prettier 格式化项目源码。
 
@@ -74,8 +85,9 @@ npm run test:e2e
 
 ```sh
 npm run pages
+npm run pdf
 ```
 
 构建会把网页放到 `dist/`，并把站点文件同步至 `docs/`，更新根目录的第三方声明。GitHub Pages 使用 `main` 分支的 `/docs`。提交时保留 `.nojekyll` 及相对路径。发布前核对 `docs/index.html` 与 `dist/index.html` 的内容一致。
 
-`artifacts/` 内含单文件应用、带说明的离线 ZIP、WPS 分包和 `SHA256SUMS.txt`。更新版本时同步调整 `package.json`、锁文件、设置页和文档链接，测试无误再打标签、上传发布附件。离线 HTML 不会自动迁移学习记录。Windows 可用 `Get-FileHash -Algorithm SHA256 文件路径` 比对下载文件。
+`artifacts/` 内含单文件应用、带讲义与说明的离线 ZIP、WPS 分包和 `SHA256SUMS.txt`。可选的 `npm run pdf` 需要 Chrome 或 Playwright Chromium 及中文字体。它把两册 PDF 写入 `output/pdf/`，再复制到 `artifacts/` 并补入校验清单。每次重新构建后，若要发布 PDF，请在最后执行这一命令。更新版本时同步调整 `package.json`、锁文件、设置页和文档链接，测试无误再打标签、上传发布附件。离线 HTML 不会自动迁移学习记录。Windows 可用 `Get-FileHash -Algorithm SHA256 文件路径` 比对下载文件。

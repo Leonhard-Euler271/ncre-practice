@@ -1,6 +1,6 @@
 {
   "name": "ncre-practice",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "计算机等级考试研习室 · 二级 WPS Office 与三级嵌入式系统开发技术",
@@ -9,6 +9,7 @@
     "pages": "node scripts/build.mjs --pages",
     "icons": "node scripts/icons.mjs",
     "capture": "node scripts/capture.mjs",
+    "pdf": "node scripts/print-guides.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"tests/*.ts\" \"scripts/*.{mjs,js}\" playwright.config.ts tsconfig.json package.json",
     "dev": "node scripts/serve.mjs --watch",
     "preview": "node scripts/serve.mjs",
